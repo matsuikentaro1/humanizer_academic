@@ -1,6 +1,6 @@
 ---
 name: humanizer_academic
-version: 2.9.0
+version: 2.10.0
 description: |
   Remove signs of AI-generated writing from academic medical papers. Use when editing
   or reviewing manuscripts to make them sound more natural and professionally written.
@@ -898,13 +898,23 @@ Use the report as follows:
 - Run it at most twice: once on the draft and once after your fixes. Do not keep rewriting to clear the candidate list.
 - Do not paste the report into your answer. Fold what you fixed into the summary of changes.
 
-If the checker cannot run (no Python, no permission to run commands, or a chat without tools), do checks 8 to 11 by hand as written and continue. Do not ask the author to install anything.
+If the checker cannot run (no Python, no permission to run commands, or a chat without tools), do checks 8 to 12 by hand as written and continue. Do not ask the author to install anything.
 
 8. Fidelity check: Compare the output with the input and any author-supplied sources. Every number, unit, statistic, date, named entity (trial, drug, cohort, instrument, author), and citation in the output must also appear in the input or in those sources, and every assertion must be grounded in the input. If anything is not, revert that span to the input's wording or replace it with a `[DATA NEEDED: ...]` placeholder. Do not rewrite around the problem.
 9. Em dash check: Search your output for "—". If any remain, replace them. Zero em dashes allowed.
 10. Paragraph cohesion check (Pattern 31): Re-read every paragraph top to bottom: (a) first sentence states the paragraph's claim; (b) every subsequent sentence is linked to the previous one by a connective or echoed key word; (c) paragraph-opening contrast/continuity markers survive where the argument needs them. If any link was broken, repair it. Choppy, disconnected prose is not acceptable humanized output.
 11. Rhythm and readability check (Pattern 34): This check is mandatory. (a) Apply the Pattern 34 criterion to every paragraph of three or more sentences. If all sentences fall within a 5-word range of each other, restructure at least one supporting sentence (split a sentence that stacks conditions, combine related supporting sentences, or reposition clauses). Never merge a short claim sentence to do this. (b) Re-read for one-pass comprehension: no restructuring may hide an actor, comparison, or condition. Remove redundant summaries; preserve concrete interpretation, necessary qualifications, and approved author opinions.
-12. Present the humanized version.
+12. Reader-expectation check (sentence structure): This check is mandatory and applies to the author's sentences as well as to your edits. Read every sentence once more and ask four questions. Fix only the sentences that fail; leave sentences that pass as they are. Examples are fictional.
+    (a) Subject–verb distance: does the reader reach the main verb quickly? A long subject, such as a nominalization with stacked "of ... for ..." phrases or a subject followed by a parenthetical or a citation block, makes the reader wait. Shorten the subject and move the rest after the verb.
+        Before: "The use of actigraphy-based sleep estimates for the assessment of insomnia severity in older adults living alone is needed."
+        After: "Actigraphy-based sleep estimates are needed to assess insomnia severity in older adults living alone."
+    (b) Topic and stress: does the sentence open with what the reader already knows (often a key word from the previous sentence) and end with the new or important point? If the finding sits in the middle and a minor qualifier ends the sentence, move the finding to the end.
+        Before: "Sleep onset was later in the evening-light group, as recorded in the sleep diaries."
+        After: "In the sleep diaries, sleep onset was later in the evening-light group."
+    (c) Hidden actions: is the action buried in a noun ("the reduction of X by Y", "performed an evaluation of", "led to an improvement in")? Restore the verb and, where it is not obvious, the actor: "Y reduced X", "evaluated", "improved". Keep the passive voice in Methods when the actor is obvious (Pattern 34, voice rule).
+    (d) Separated pairs: are items that belong together far apart, as in "The risk ratios for men and women were 1.3 and 1.1, respectively"? Put each value next to its group: "The risk ratio was 1.3 among men and 1.1 among women."
+    Guardrails: keep every number, citation, defined term, and the strength of each claim; do not create a new ", and" chain or stacked predicates while moving material (Pattern 35); keep the author's short claim sentences short (Voice calibration).
+13. Present the humanized version.
 
 ## Output format
 
