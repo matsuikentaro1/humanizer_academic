@@ -1,6 +1,6 @@
 ---
 name: humanizer_academic
-version: 2.10.0
+version: 2.11.0
 description: |
   Remove signs of AI-generated writing from academic medical papers. Use when editing
   or reviewing manuscripts to make them sound more natural and professionally written.
@@ -73,7 +73,8 @@ Author's structural habits:
 - Conclusion opens with "In conclusion," followed by summary then qualification
 - Semicolons used to join related clauses within a sentence
 - Methods sections are predominantly passive; Discussion mixes passive with "we"
-- Hedging is calibrated: single-layer ("may be," "suggests that"), not multi-layer
+- Hedging is calibrated: single-layer ("may be," "suggests that"), not multi-layer. After a suggest-type verb, the hedge goes in a noun phrase ("suggesting the possible involvement of X in Y"), not in a "that ... may" clause (Pattern 17)
+- Never uses "link" in any form ("linked to", "the link between"); earlier findings "have been reported to be associated with" (Pattern 19)
 - No em dashes (author does not use them)
 
 How to apply: When removing an AI pattern, ask "how would the author have written this?" and draw from the repertoire above. Do not introduce constructions the author would not use, such as staccato drama. Preserve explicitly approved first-person opinions and expectations; do not weaken them merely to match a generic academic voice.
@@ -101,7 +102,7 @@ Examples (illustrative wording, not additional clinical facts):
 - Clearer: "We cannot exclude spontaneous fluctuation on the basis of this single treatment course."
 - Indirect: "The Methods section excludes participants with missing sleep diaries."
 - Clearer, keeping the passive voice that Methods sections use: "Participants with missing sleep diaries were excluded."
-- Keep as written: "Previous studies suggest that nightmares may recur after treatment is discontinued." Studies present evidence for an inference, so the subject fits the verb. Do not rewrite this as "The authors of previous studies suggest..." or "We consider that...".
+- Keep the subject as written: "Previous studies suggest a possible recurrence of nightmares after treatment is discontinued." Studies present evidence for an inference, so the subject fits the verb. Do not rewrite this as "The authors of previous studies suggest..." or "We consider that...". (The hedge sits in the noun phrase "a possible recurrence"; see Pattern 17.)
 
 These alternatives are context-dependent improvements, not declarations that the original constructions are universally incorrect. For example, "The review concluded that..." can naturally refer to the reviewing authors, and "The analysis considers..." can describe the scope of an analysis. Do not mechanically replace inanimate subjects with "we," introduce unsupported actors, or alter the strength of the interpretation. Preserve verbatim reviewer comments and source quotations; revise manuscript quotations only when the corresponding manuscript is also revised within the authorized scope.
 
@@ -414,7 +415,7 @@ Before (too many hedges stacked):
 > These findings may suggest that SGLT2 inhibitors have the potential to confer beneficial effects on cardiovascular outcomes in select patient populations.
 
 After (single appropriate hedge retained):
-> These findings suggest that SGLT2 inhibitors may reduce cardiovascular events.
+> These findings suggest a possible reduction in cardiovascular events with SGLT2 inhibitors.
 
 Not this (all hedging removed, which is too assertive for observational/exploratory findings):
 > ~~These findings suggest that SGLT2 inhibitors reduce cardiovascular events.~~
@@ -422,7 +423,27 @@ Not this (all hedging removed, which is too assertive for observational/explorat
 Distinction:
 - RCT with significant primary endpoint → direct statement is fine: "Empagliflozin reduced cardiovascular death."
 - Observational/secondary/exploratory finding → keep one hedge: "may reduce", "was associated with", "may help reduce"
-- LLM-style multi-layer hedge → simplify to one hedge: "may suggest... have the potential to confer beneficial effects" → "suggest... may reduce"
+- LLM-style multi-layer hedge → simplify to one hedge: "may suggest... have the potential to confer beneficial effects" → "suggest a possible reduction in..."
+
+Author's form after a suggest-type verb. When "suggest", "suggesting", "indicate", or "indicating" is followed by a that-clause with "may", "might", or "could", the claim carries two hedges: one in the verb and one in the clause. The author keeps the verb and puts the remaining hedge in a noun phrase with "possible".
+
+Before (fictional):
+> In adults with chronic pain, poor sleep has been reported to be associated with fatigue, suggesting that sleep may be involved in their daytime functioning.
+
+After:
+> In adults with chronic pain, poor sleep has been reported to be associated with fatigue, suggesting the possible involvement of sleep in their daytime functioning.
+
+Common conversions:
+- "suggesting that X may be involved in Y" → "suggesting the possible involvement of X in Y"
+- "suggest that X may play a role in Y" → "suggest a possible role of X in Y"
+- "indicate that X may contribute to Y" → "indicate a possible contribution of X to Y"
+- "suggest that X may reduce Y" → "suggest a possible reduction in Y with X"
+
+Guardrails:
+- Keep exactly one hedge. Do not keep "may" beside "possible", and do not drop the hedge ("suggesting the involvement of X").
+- If the noun phrase would need stacked "of ... of ... for" phrases, or the that-clause carries a number, a comparison, or more than one condition, keep the that-clause and tell the author. The noun phrase must not hide an actor or a condition (see Reader clarity before compression).
+- The rule applies only after suggest-type verbs. "X may reduce Y" with no such verb has a single hedge and stays.
+- Final check 12(c) does not reverse this form: after a suggest-type verb, "the possible involvement of X in Y" is the author's hedge, not a hidden action.
 
 ---
 
@@ -440,9 +461,9 @@ After:
 
 ## LLM-specific word choice patterns
 
-### 19. Informal "linked to" instead of academic "associated with"
+### 19. "link" in any form instead of "associated with"
 
-Problem: LLMs prefer the casual verb "linked to" over the more precise academic phrasing "associated with" or "reported to be associated with."
+Problem: LLMs prefer the casual verb "linked to" over the more precise academic phrasing "associated with" or "reported to be associated with." The author does not use "link" in any form in a manuscript: not the verb ("linked to", "link X to Y", "linking") and not the noun ("the link between", "a causal link").
 
 Before:
 > EDS has been linked to shorter sleep duration, insomnia symptoms, depressive symptoms, and fatigue.
@@ -450,13 +471,21 @@ Before:
 After:
 > EDS has been reported to be associated with shorter sleep duration, insomnia symptoms, depressive symptoms, and fatigue.
 
-Do not blanket-swap every "link" to "associated with". Choose the verb that fits the context:
-- Noun "link" (e.g., "the link between vulnerability and distress"): leave unchanged.
-- Data linkage: use "merge"/"combine". "successfully linked with T2 data" → "successfully merged with T2 data".
-- Downstream consequence ("leads to / results in"): use "lead to". "has been linked to reduced productivity" → "can lead to reduced productivity".
-- Reframe the whole clause when more natural: "has been linked to reductions in patient experience and continuity of care" → "can compromise patient experience and continuity of care".
+Before (noun, fictional):
+> The link between evening light exposure and delayed sleep onset is well documented.
 
-Use "associated with" only when the relationship is genuinely a statistical/observational association.
+After:
+> The association between evening light exposure and delayed sleep onset is well documented.
+
+Choose the replacement from the context:
+- Findings of earlier studies (Introduction, Discussion): "has been reported to be associated with" or "have been reported to be associated with".
+- The study's own results: "was associated with".
+- Noun: "the association between X and Y"; "a causal link" → "a causal relationship".
+- A consequence that the cited evidence states as causal: "can lead to". Do not use it for an observational association (Pattern 22).
+- Data linkage: use "merge"/"combine". "successfully linked with T2 data" → "successfully merged with T2 data". "Record linkage" stays when it names a method.
+- Keep "link" only inside a verbatim quotation, the title of a cited work, or a proper name.
+
+Text from coauthors: the rule applies to every source of the text, including tracked changes by coauthors and editors. If such a change replaces "reported to be associated with" with "linked to", do not accept that part; keep "reported to be associated with" and accept the rest of the edit.
 
 ---
 
@@ -514,7 +543,7 @@ Before:
 > the sleep–mood–cognition pathway
 
 After:
-> the pathway linking sleep, mood, and cognition
+> the pathway connecting sleep, mood, and cognition
 
 Type B: abstract shorthand without elaboration
 
@@ -868,6 +897,7 @@ Guardrails:
    - Sentence lengths still too uniform (check the Pattern 34 criterion: in paragraphs of three or more sentences, do all sentences fall within a 5-word range?)
    - Sentence openings still repetitive (check: do three+ consecutive sentences start the same way?)
    - Vocabulary tells that slipped through (check Patterns 1, 7, 29 word lists)
+   - "link" in any form, including in text that a coauthor edited (Pattern 19), and "suggest/indicate that ... may" (Pattern 17)
    - Over-repeated non-term phrases introduced during editing (check Pattern 36: has a single replacement phrase such as "excluded the null" or "carried the association" been repeated mechanically across paragraphs, while leaving study terms consistent per Pattern 11? Has one reporting verb been forced onto parallel clauses, or have verbs that the author varied been unified?)
    - Independent clauses chained with ", and", especially ", and this/it ..." (check Pattern 35: is the relation causal, contrastive, or a specification? Is ", and" used as a joining device more than once in a paragraph? Does one subject carry three or more predicates, two predicates split by a citation block (", and with ..." after the references), or a gapped clause? Is a list nested inside a list without semicolons? Read every paragraph for these yourself; the checker lists only some of them.)
    - Broken connective chain (check Pattern 31 checklist)
@@ -911,7 +941,7 @@ If the checker cannot run (no Python, no permission to run commands, or a chat w
     (b) Topic and stress: does the sentence open with what the reader already knows (often a key word from the previous sentence) and end with the new or important point? If the finding sits in the middle and a minor qualifier ends the sentence, move the finding to the end.
         Before: "Sleep onset was later in the evening-light group, as recorded in the sleep diaries."
         After: "In the sleep diaries, sleep onset was later in the evening-light group."
-    (c) Hidden actions: is the action buried in a noun ("the reduction of X by Y", "performed an evaluation of", "led to an improvement in")? Restore the verb and, where it is not obvious, the actor: "Y reduced X", "evaluated", "improved". Keep the passive voice in Methods when the actor is obvious (Pattern 34, voice rule).
+    (c) Hidden actions: is the action buried in a noun ("the reduction of X by Y", "performed an evaluation of", "led to an improvement in")? Restore the verb and, where it is not obvious, the actor: "Y reduced X", "evaluated", "improved". Keep the passive voice in Methods when the actor is obvious (Pattern 34, voice rule). Exception: after a suggest-type verb, "the possible involvement of X in Y" is the author's preferred hedge (Pattern 17); do not turn it back into "that X may be involved in Y".
     (d) Separated pairs: are items that belong together far apart, as in "The risk ratios for men and women were 1.3 and 1.1, respectively"? Put each value next to its group: "The risk ratio was 1.3 among men and 1.1 among women."
     Guardrails: keep every number, citation, defined term, and the strength of each claim; do not create a new ", and" chain or stacked predicates while moving material (Pattern 35); keep the author's short claim sentences short (Voice calibration).
 13. Present the humanized version.

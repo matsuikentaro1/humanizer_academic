@@ -108,14 +108,14 @@ Based on [Wikipedia's "Signs of AI writing"](https://en.wikipedia.org/wiki/Wikip
 | # | Pattern | Before | After |
 |---|---------|--------|-------|
 | 16 | **Filler phrases** | "In order to", "Due to the fact that" | "To", "Because" |
-| 17 | **Redundant multi-layered hedging** | "may suggest... have the potential to confer" | "suggest... may reduce" (keep 1-2 hedges) |
+| 17 | **Redundant multi-layered hedging** | "may suggest... have the potential to confer"; "suggesting that X may be involved in Y" | "suggest a possible reduction in..."; "suggesting the possible involvement of X in Y" (one hedge) |
 | 18 | **Generic conclusions** | "The future looks bright" | Specific findings and implications |
 
 ### LLM-Specific Word Choice Patterns (v1.1.0)
 
 | # | Pattern | Before | After |
 |---|---------|--------|-------|
-| 19 | **"linked to" → "associated with"** (context-dependent) | "has been linked to shorter sleep duration" | "has been reported to be associated with" |
+| 19 | **No "link" in any form → "associated with"** | "has been linked to shorter sleep duration"; "the link between" | "has been reported to be associated with"; "the association between" |
 | 20 | **"Beyond" → "In addition to"** | "Beyond the association with..." | "In addition to the association with..." |
 | 21 | **"via" → "through"** | "obtained via the online form" | "obtained through an online form" |
 | 22 | **Insufficient hedging** | "may reduce the risk of..." | "may help reduce the risk of..." |
@@ -211,6 +211,7 @@ When you change the version, update all of the following in the same commit:
 
 ## Version History
 
+- **2.11.0** - Pattern 19 now bans "link" in any form, as the verb ("linked to", "link X to Y", "linking") and as the noun ("the link between"). Earlier findings become "have been reported to be associated with", the study's own results "were associated with", and the noun "the association between". "Can lead to" is kept only for consequences that the cited evidence states as causal, and data linkage still becomes "merged". The rule applies to tracked changes from coauthors and editors: if a change replaces "reported to be associated with" with "linked to", that part is not accepted. Pattern 17 gained the author's form after a suggest-type verb: "suggesting that X may be involved in Y" carries two hedges and becomes "suggesting the possible involvement of X in Y", with guardrails against stacked "of" phrases and hidden conditions. Final check 12(c) no longer turns this noun phrase back into a clause, and the Voice calibration profile and the Pattern 17, Pattern 23, and subject-verb examples were brought in line. `scripts/humanizer_check.py` lists every form of "link" and "suggest/indicate that ... may" as candidates. No pattern was added or retired.
 - **2.10.0** - Added mandatory final check 12, a reader-expectation check on sentence structure. It asks four questions of every sentence, including the author's own: does the reader reach the main verb quickly (subject–verb distance), does the sentence open with known information and end with the new point (topic and stress positions), is an action buried in a noun (nominalization), and are paired items separated ("..., respectively"). It was added as an audit step rather than as a new pattern, so that the skill does not grow and the check is applied once over the finished text. No pattern was added or retired.
 
 - **2.9.0** - Narrowed Pattern 11 and extended Pattern 36, so that the two patterns share one test: would a reader take the alternative wording for a different entity, variable, group, or statistical quantity? Pattern 11 now fixes only defined terms (exposures, outcomes, scales, named groups, statistical quantities, and words that differ in technical meaning such as "association" and "correlation"). Wording that passes the test is free, and the pattern warns against both decorative rotation and forced uniformity; the earlier rule ("same construct = same term" for every noun) could itself produce mechanical repetition. The unsupported "repetition-penalty code" explanation was removed, and a Before/After for a drifting defined term was added. Pattern 36 gained a local form: one reporting verb forced onto parallel clauses ("showed ... showed ..."). The rule is to choose each verb from what the study measured ("reported" for self-report, "had" or "showed" for a measured result), with guardrails against unifying verbs the author varied, varying a verb only to differ, and guessing the measurement method. `scripts/humanizer_check.py` now lists a reporting verb used twice in one sentence or in three consecutive sentences as a candidate to read in context.
