@@ -1,6 +1,6 @@
 ---
 name: humanizer_academic
-version: 2.12.0
+version: 2.12.1
 description: |
   Remove signs of AI-generated writing from academic medical papers. Use when editing
   or reviewing manuscripts to make them sound more natural and professionally written.

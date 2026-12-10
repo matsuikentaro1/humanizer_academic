@@ -33,6 +33,7 @@ The procedure was developed against one commercial detector (document-level verd
 - The procedure with these rules (and rule 18 as it now reads) was then run once on four of the author's own LLM-drafted sections used for development (three of four judged human) and, frozen, once on twelve further sections of his manuscripts that no earlier variant had touched (all twelve judged AI before). All twelve were judged human or mixed and stayed within 105% of the input length; three of them were close to the boundary. One run per section, one detector, one author's field (sleep and psychiatric epidemiology).
 - A section can sit on the boundary so that the writer's sampling alone decides the verdict: one Discussion, rebuilt ten times from the same ledger with the same rules, was judged anything from AI 100 to mixed. That section stated its main results three times (opening summary, paragraph openings, closing paragraph); with those repeats removed (step 5, author's decision) two of three rebuilds passed instead of one of five. Rewording rules aimed at sentence features (no mirrored contrast such as "whereas" and "rather than") gave no measurable difference.
 - Rule 21 was changed after the twelve-section run so that the writer cites a source again when a later sentence returns to it, as experienced authors do. On the four development sections this was neutral to slightly favourable for the detector (same pass count, mean AI score 10 points lower). The twelve-section figures above predate this change.
+- On 2026-12-10, after reading rebuilt sections of their own manuscripts, the author decided that repeats of the study's own results are deleted in step 1 without asking (P1 now protects only the first statement of each result). Before that, the repeats were kept as candidates and only recommended for deletion. The twelve-section figures predate this change; the evidence for it is the boundary section above (two of three rebuilds passed with the repeats removed, one of five with them kept) and the author's reading.
 
 Report these limits to the author when you deliver the output. Do not promise a detector result.
 
@@ -57,7 +58,7 @@ Delete by removing exact spans. In this step do not rewrite, merge, reorder, or 
 
 Never delete:
 
-- P1. A result of this study, including non-significant results, adjustments, and comparisons.
+- P1. A result of this study, including non-significant results, adjustments, and comparisons. P1 protects the first statement of each result, not its repeats. A later sentence or detachable part that states the same result again, and adds no number, comparison, condition, hedge, or citation that the earlier statement lacks, is a Restatement: delete it without asking the author, and name the earlier statement. Typical repeats are a paragraph-opening sentence that restates the opening summary of a Discussion and a closing paragraph that restates the main results. If the repeat adds anything, it is protected: keep it, and list it as a candidate if you think it should go.
 - P2. A clause that carries a citation.
 - P3. A number.
 - P4. The explanation of an own result, if it is the only one: for each own result that the text explains, at least one sentence that states the explanation and links it to the result remains.
@@ -136,7 +137,8 @@ Deliver with the text:
 
 - every span deleted in step 1, with its class;
 - every claim that the draft changed or lost, and anything it added (should be none after step 4);
-- candidates you kept because you could not tell whether they were core. Mark the candidates that only restate an own result already given elsewhere in the section (a paragraph-opening sentence that repeats the opening summary, a closing paragraph that repeats the main results) and recommend deleting them: P1 keeps every own result, so these repeats survive step 1, and in testing a section that stated its main results three times stayed on the AI side until the author removed the repeats. The author decides;
+- the repeats of own results deleted under P1, each with the earlier statement that still carries it, listed separately so that the author can restore any of them;
+- candidates you kept because you could not tell whether they were core. The author decides;
 - the limits stated under "What testing showed".
 
 The author decides whether a deleted claim goes back in. Restoring a claim is the author's call, not a failure of the procedure.
