@@ -6,14 +6,14 @@
 
 A skill that removes signs of AI-generated writing from academic medical papers, making them sound more natural and professionally written.
 
-The main instructions are in `SKILL.md`, with reusable examples in `references/reader-clarity.md`. Both are plain text, so you do not need Claude Code to use them. `scripts/humanizer_check.py` is an optional checker for agents that can run commands; the skill works without it.
+The main instructions are in `SKILL.md`, with reusable examples in `references/reader-clarity.md` and a separate procedure for LLM-drafted sections in `references/rebuild-mode.md`. All are plain text, so you do not need Claude Code to use them. `scripts/humanizer_check.py` is an optional checker for agents that can run commands; the skill works without it.
 
 ## Usage
 
 ### In a browser (Claude, ChatGPT, or anything that takes an attachment)
 
-1. Download [`SKILL.md`](SKILL.md) and [`references/reader-clarity.md`](references/reader-clarity.md) from this repository.
-2. Upload both files to the chat along with the text you want to edit.
+1. Download [`SKILL.md`](SKILL.md) and [`references/reader-clarity.md`](references/reader-clarity.md) from this repository. Add [`references/rebuild-mode.md`](references/rebuild-mode.md) if you want rebuild mode (see below).
+2. Upload the files to the chat along with the text you want to edit.
 3. Ask: `Apply this skill to the following manuscript text: [your text]`
 
 That is all. No installation.
@@ -34,7 +34,7 @@ Or, from a downloaded copy of the repository:
 ```bash
 mkdir -p ~/.claude/skills/humanizer_academic/references ~/.claude/skills/humanizer_academic/scripts
 cp SKILL.md ~/.claude/skills/humanizer_academic/
-cp references/reader-clarity.md ~/.claude/skills/humanizer_academic/references/
+cp references/reader-clarity.md references/rebuild-mode.md ~/.claude/skills/humanizer_academic/references/
 cp scripts/humanizer_check.py ~/.claude/skills/humanizer_academic/scripts/
 ```
 
@@ -71,7 +71,7 @@ Based on [Wikipedia's "Signs of AI writing"](https://en.wikipedia.org/wiki/Wikip
 
 > "LLMs use statistical algorithms to guess what should come next. The result tends toward the most statistically likely result that applies to the widest variety of cases."
 
-## 36 Patterns Detected (with Before/After Examples)
+## 37 Patterns Detected (with Before/After Examples)
 
 ### Content Patterns
 
@@ -141,8 +141,9 @@ Based on [Wikipedia's "Signs of AI writing"](https://en.wikipedia.org/wiki/Wikip
 | # | Pattern | Before | After |
 |---|---------|--------|-------|
 | 34 | **Sentence rhythm & burstiness, in the service of clarity** | Uniform 18-22 word sentences; stacked conditions and unclear comparisons | Vary sentence lengths and openings in every paragraph by splitting stacked sentences and combining related supporting sentences; keep short claim sentences short |
-| 35 | **Independent clauses chained with ", and"** (v2.6; stacked predicates, nested lists, and "between X and A and B" added in v2.7; predicates split by citation blocks added in v2.7.1) | "...for DACS, and this was most prominent for MorningHarbor." "...may be disproportionate to its frequency, and it warrants attention." | Name the relation: "...for DACS, most prominently for MorningHarbor." "...it warrants attention because its impact may be disproportionate to its frequency." Use ", and" as a joining device at most once per paragraph |
+| 35 | **Independent clauses chained with ", and"** (v2.6; stacked predicates, nested lists, and "between X and A and B" added in v2.7; predicates split by citation blocks added in v2.7.1) | "...for DACS, and this was most prominent for MorningHarbor." "...may be disproportionate to its frequency, and it warrants attention." | Name the relation: "...for DACS, most prominently for MorningHarbor." "...it warrants attention because its impact may be disproportionate to its frequency." Parallel facts become two sentences or are joined with "while" / "whereas"; ", and" no longer joins independent clauses (v2.12) |
 | 36 | **Over-repeated non-term phrases** (v2.8; local form v2.9) | Repeating "excluded the null" or "carried the association" across multiple paragraphs to avoid standard terms; forcing one reporting verb onto parallel clauses ("showed ... showed ...") | Keep defined terms fixed (Pattern 11), but vary over-repeated non-term replacement phrases with plain academic wording. Choose each reporting verb from what the study measured, and never unify verbs the author varied |
+| 37 | **Flattened evidence status** (v2.12) | "Long commuting shortens sleep [23]." (one study) "Studies have shown that ..." (one citation) | Write each cited claim in the form its evidence supports: established knowledge as plain fact, a body of studies with "several studies have reported", one report in the past tense ("A study of Japanese workers found ..."), conflicting reports set against each other, mechanisms with "may" |
 
 > **Reader clarity comes first.** Preserve actors, comparisons, conditions, and logical relationships. Shorten by removing low-priority or repetitive sentences rather than compressing essential meaning. Burstiness is still required in every paragraph (mandatory rhythm check), but it is obtained only through edits that keep meaning explicit, and never by merging the author's short claim sentences. See the [eight diagnostic examples](references/reader-clarity.md).
 
@@ -158,6 +159,18 @@ The skill explicitly **preserves** standard academic writing that was previously
 - Attribution phrases with citations: "Prior studies have shown that...", "Evidence suggests that...", etc.
 
 These are only flagged when used in excessive clusters or without supporting citations/data.
+
+## Rebuild Mode (v2.12)
+
+The 37 patterns edit sentences in place. That is the right tool for text the author wrote. For an Introduction or a Discussion that an LLM drafted from scratch, in-place editing changes the wording but keeps the content and arrangement the LLM chose, and in our tests against a current commercial detector it did not change the verdict. Rebuild mode is a separate, opt-in procedure for that case ([`references/rebuild-mode.md`](references/rebuild-mode.md)):
+
+1. List what must not change (numbers, citations, abbreviations, proper names).
+2. Delete redundant content by class (restatements, announcements, uncited speculation beyond one explanation, summary one-liners) and record every deletion.
+3. Reduce what remains to a claim ledger written in keywords, not in the input's phrases.
+4. Have the section written again from the ledger by a writer that never sees the original, preferably a model of another family.
+5. Check numbers, citations, coverage, and the share of wording that the draft still shares with the input (the bundled checker prints it), then report every change to the author.
+
+It is never the default: the skill uses it only when the author asks and accepts deletions, and never for Methods, Results, or text the author wrote. In one-run tests of the frozen procedure (no detector feedback, no second attempt) on 13 LLM-written sections, 10 were judged human by the detector: 9 of 11 Discussions and 1 of 2 Introductions. The writer in step 4 was a Gemini model. The result depends on the text and on the writer model, and the procedure does not promise a detector verdict. The reference file states the evidence and its limits.
 
 ## Full Example
 
@@ -205,12 +218,13 @@ This is a paper I wrote. Using PubMed records, I measured how frequently LLMs su
 When you change the version, update all of the following in the same commit:
 
 1. `version:` in the front matter of `SKILL.md`.
-2. An entry at the top of the Version History below. If you added or retired a pattern, also update the pattern tables and the "36 Patterns" heading in this README.
+2. An entry at the top of the Version History below. If you added or retired a pattern, also update the pattern tables and the "37 Patterns" heading in this README.
 3. The banner. Edit the version pill (and the pattern-count pill if the count changed) in `assets/banner-src/banner.html`, then run `python assets/banner-src/render.py` (requires Playwright with Chromium) to regenerate `assets/banner.png`. Open the PNG and check it before committing; the banner is not generated automatically and otherwise keeps showing the old version.
 4. Your installed copy (`~/.claude/skills/humanizer_academic/`), using the copy commands under [In Claude Code](#in-claude-code).
 
 ## Version History
 
+- **2.12.0** - Added rebuild mode (`references/rebuild-mode.md`), an opt-in procedure for an Introduction or Discussion that an LLM drafted from scratch: deletion by class, a claim ledger in keywords, rewriting from the ledger by a writer that does not see the original (preferably another model family), checks, and a change report. It was developed against a current commercial detector, and the reference file reports the evidence and its limits, including one-run tests of the frozen procedure (12 of 12 held-out sections of real manuscripts judged human or mixed, within 105% of the input length). The checker now prints the share of four-word sequences that a revision shares with the original (rebuild mode, check 1a). Pattern 35 no longer allows ", and" between parallel independent facts: write two sentences, or join facts that are set side by side with "while" or "whereas". Removed detector-score claims that came from older local detectors (Pattern 34, Pattern 29 interaction, and the 2.0.0 entry below); those rules stay as readability rules. Added Pattern 37 (flattened evidence status): an LLM writes every cited claim as an established fact, while experienced human authors state established knowledge plainly, introduce a body of studies with "several studies have reported", a single study in the past tense ("A study of ... found"), conflicting reports against each other, and mechanisms with "may"; the association a manuscript tests is always reported. Pattern 31 now records that human authors open about a third of their sentences with a connective (LLM about 6%), and Pattern 36 no longer applies to long noun phrases repeated in full. Rebuild-mode rules 17, 18, and 25 follow these findings ("In addition" once per paragraph; the reporting form chosen from the evidence status, and a neutral reporting form when the status is not recorded). Rebuild-mode writing rules now keep the output within 105% of the input and build longer sentences the way human authors do (predicates of one subject joined, fronted clauses) instead of one claim per sentence; the writer cites a source again when a later sentence returns to it; and the change report recommends deleting candidates that only restate the study's own results. Rule 21 changed after the 12-section test. Source: a comparison of 22 Introduction and Discussion sections by experienced epidemiologists (CC BY, published before November 2022) with LLM versions written from the same content, and 466 sentences about prior literature coded by evidence status.
 - **2.11.0** - Pattern 19 now bans "link" in any form, as the verb ("linked to", "link X to Y", "linking") and as the noun ("the link between"). Earlier findings become "have been reported to be associated with", the study's own results "were associated with", and the noun "the association between". "Can lead to" is kept only for consequences that the cited evidence states as causal, and data linkage still becomes "merged". The rule applies to tracked changes from coauthors and editors: if a change replaces "reported to be associated with" with "linked to", that part is not accepted. Pattern 17 gained the author's form after a suggest-type verb: "suggesting that X may be involved in Y" carries two hedges and becomes "suggesting the possible involvement of X in Y", with guardrails against stacked "of" phrases and hidden conditions. Final check 12(c) no longer turns this noun phrase back into a clause, and the Voice calibration profile and the Pattern 17, Pattern 23, and subject-verb examples were brought in line. `scripts/humanizer_check.py` lists every form of "link" and "suggest/indicate that ... may" as candidates. No pattern was added or retired.
 - **2.10.0** - Added mandatory final check 12, a reader-expectation check on sentence structure. It asks four questions of every sentence, including the author's own: does the reader reach the main verb quickly (subject–verb distance), does the sentence open with known information and end with the new point (topic and stress positions), is an action buried in a noun (nominalization), and are paired items separated ("..., respectively"). It was added as an audit step rather than as a new pattern, so that the skill does not grow and the check is applied once over the finished text. No pattern was added or retired.
 
@@ -227,7 +241,7 @@ When you change the version, update all of the following in the same commit:
 - **2.2.0** - Prioritize reader clarity over compressed prose and forced rhythm variation. Add eight reusable examples, sentence-level deletion guidance, abstract consistency checks, and protection for approved author opinions and intentional section spacing. Include the new reference file when installing or using the skill in a chat.
 - **2.1.1** - Voice Calibration and Pattern 34: keep the author's short sentences that state a claim outright ("The largest difference was cost."). They are no longer merged into neighboring sentences to satisfy the rhythm check, because merging buries and softens the claim.
 - **2.1.0** - Slimmed SKILL.md description to fit the 1024-character limit enforced by `claude install-skill`. No changes to patterns or skill behavior.
-- **2.0.0** - Major update based on experimental validation with local AI detectors (desklib + Binoculars). Added Pattern 34 (Sentence rhythm & burstiness: experimentally verified as the single highest-impact intervention, accounting for ~90% of achievable AI-score reduction). Added Voice Calibration section with author reference profile. Upgraded Process to two-pass draft-audit loop with mandatory rhythm check. Strengthened Pattern 11 to explicitly require term consistency (same construct = same term throughout). Documented critical interaction: Pattern 29 adverb removal must always be paired with Pattern 34 sentence restructuring (standalone deletion increases AI scores).
+- **2.0.0** - Major update. Added Pattern 34 (Sentence rhythm & burstiness). Added Voice Calibration section with author reference profile. Upgraded Process to two-pass draft-audit loop with mandatory rhythm check. Strengthened Pattern 11 to explicitly require term consistency (same construct = same term throughout). Documented the interaction between Pattern 29 and Pattern 34: after removing an ornamental adverb, re-check the paragraph's rhythm.
 - **1.4.0** - Added Pattern 32 (Paraphrastic repetition: detect and remove same-claim restatements joined by "In other words" / "That is" / "Essentially") and Pattern 33 (Content-free evaluation sentences: remove standalone verdicts like "This is a noteworthy finding" that add no data or mechanism). Extended Pattern 7 vocabulary with "comprehensive" (abstract use only), "holistic", and "multifaceted".
 - **1.3.1** - Extended Pattern 27 to vary connectives by logical relation (result / addition / contrast / concession / reason / sequence groups) to avoid mechanical repetition, with a guardrail against decorative connective-sprinkling (this is NOT an exception to Pattern 11).
 - **1.3.0** - Added Pattern 29 (Ornamental -ly intensifier adverbs: remove decorative "markedly/critically/remarkably" while keeping functional adverbs such as "slightly/consistently/approximately"), Pattern 30 (Connective-preserving edits: never bare-delete a transition — replace or restructure to avoid choppy asyndeton), and Pattern 31 (Paragraph cohesion: a mandatory final check for old-to-new flow and surviving paragraph-opening markers). Relaxed Pattern 7 so "Additionally" is allowed once per paragraph (only excessive use is flagged).

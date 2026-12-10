@@ -356,6 +356,18 @@ def check(revised, original=None):
         out.append(f"Numbers in the original that are missing from the revision: {len(dropped)}")
         if dropped:
             out.append("  " + ", ".join(dropped))
+        # 4a. Wording shared with the original (rebuild mode, check 1a): share of the revision's
+        # four-word sequences that also occur in the original, with citations left out.
+        def four_grams(text):
+            plain = re.sub(r"\[[^\]]*\]|\([^)]*\d{4}[^)]*\)", " ", text.lower())
+            words = re.findall(r"[a-z0-9']+", plain)
+            return [tuple(words[i:i + 4]) for i in range(len(words) - 3)]
+        rev_grams = four_grams(revised)
+        if rev_grams:
+            orig_grams = set(four_grams(original))
+            share = sum(g in orig_grams for g in rev_grams) / len(rev_grams)
+            out.append(f"Four-word sequences shared with the original: {share:.2f}"
+                       "  (rebuild mode only: see check 1a; in-place editing shares most of its wording by design)")
 
     # 5. Clauses chained with ", and" (Pattern 35): sentences to read, not violations.
     out.append("")

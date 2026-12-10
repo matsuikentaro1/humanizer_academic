@@ -1,6 +1,6 @@
 ---
 name: humanizer_academic
-version: 2.11.0
+version: 2.12.0
 description: |
   Remove signs of AI-generated writing from academic medical papers. Use when editing
   or reviewing manuscripts to make them sound more natural and professionally written.
@@ -12,6 +12,8 @@ allowed-tools:
   - Grep
   - Glob
   - AskUserQuestion
+  - Agent
+  - Task
   - Bash(python *humanizer_check.py*)
   - Bash(python3 *humanizer_check.py*)
 ---
@@ -42,6 +44,16 @@ When given text to humanize:
 6. Maintain academic tone - Match the formal, objective style of medical journals
 7. Be specific, using only supplied facts - Replace vague claims with concrete data and citations only when those data appear in the manuscript itself or in sources the author supplied. Never insert a figure, statistic, named entity, or reference from your own knowledge into the rewritten text. If the needed data are not supplied, keep the author's wording or insert a placeholder such as `[DATA NEEDED: effect size and trial]`. If you can recall a plausible candidate, list it separately under "Candidate data for the author" in the Output format (unverified, not inserted)
 8. Follow the two-pass process - Draft, self-audit for remaining AI tells, then finalize (see Process section)
+
+## Rebuild mode (Introduction or Discussion drafted from scratch by an LLM)
+
+The patterns in this file edit sentences in place. For an Introduction or a Discussion that an LLM wrote from scratch, in-place editing changes the wording but leaves the selection and arrangement of content that the LLM produced. A separate procedure handles this case: delete redundant content, reduce the section to a list of claims, and have it written again from that list.
+
+- Use it only when the author asks for a rebuild or says that pattern-level editing was not enough, and only after confirming that the author accepts deletions (use AskUserQuestion when available). It is never the default.
+- Do not use it for text the author wrote or has approved sentence by sentence, or for Methods, Results, abstracts, and letters.
+- Read [rebuild mode](references/rebuild-mode.md) and follow it in full. Inside rebuild mode its rules take precedence over Pattern 34, the sentence-length and connective items of Voice calibration, and the ", and" allowance in Pattern 35; the file lists each difference.
+- The detector results reported for this procedure, including one-run tests of the frozen procedure on 13 sections (10 judged human), were obtained with a writer of another model family (a Gemini model) for the writing step. With a writer of your own family the procedure still runs, but its effect on detectors is less reliable and partly untested; tell the author which writer was used.
+- Every deletion and every changed claim is reported to the author. The fidelity rules of this file (no invented facts, `[DATA NEEDED: ...]` placeholders, numbers and citations preserved) apply unchanged.
 
 ---
 
@@ -686,6 +698,7 @@ Problem: Sentence-level edits accumulate into paragraph-level damage: topic sent
 What well-written human papers do:
 - Within a paragraph, each sentence picks up a key word from the previous one (old-to-new flow), e.g. "the exposure was associated with a higher functional score. The functional index used here consists of ... To perform these activities, ...". The repeated key term ("functional") chains the sentences so the reader is never dropped.
 - Between paragraphs, the opening sentence names what the paragraph is about and, where the logic requires it, carries an explicit marker: "However, ...", "On the other hand, ...", "In addition to the differential effects described above, it is worth noting that ...", or "Taken together, the results suggest ...".
+- Inside a paragraph, human authors mark the relation at the START of the sentence far more often than an LLM does. In 22 Introduction and Discussion sections by experienced epidemiologists, 31% of sentences opened with a connective or enumerator (However, Thus, In addition, For example, First); the same content written by an LLM opened 6% of its sentences this way and instead linked sentences by making each new subject a summary noun or pronoun for the previous sentence ("This finding ...", "These results ...", "Such patterns ..."). The author's own pre-2022 drafts opened 37% of sentences with a connective. Do not remove sentence-initial connectives to make the text look less formulaic, and do not replace them with summary-noun subjects. The limits that do apply: a connective must name a relation the text actually has (Pattern 27), "In addition" / "Additionally" / "Moreover" / "Furthermore" at most once per paragraph, and not the same connective in two consecutive sentences.
 
 Checklist (apply to every paragraph after editing):
 1. Does the first sentence state what the paragraph claims or covers?
@@ -744,7 +757,7 @@ Exception: An evaluation or topic sentence is acceptable when it states a concre
 
 ### 34. Sentence rhythm and structural diversity (burstiness), in the service of clarity
 
-Burstiness is required, but never at the cost of clarity. Experimental testing (desklib logit 5.54→2.47, a 55% reduction) showed that restructuring sentence rhythm accounts for ~90% of the achievable reduction in AI-detection scores. AI-generated text converges on a narrow band of sentence lengths (typically 15-25 words) with uniform Subject-Verb-Object openings; human writing mixes short and long sentences with varied openings. Every paragraph of three or more sentences must show this variation (see the Benchmark below for the criterion). Obtain it only through edits that keep actors, comparisons, conditions, and logical links explicit (see Reader clarity before compression).
+Burstiness is required, but never at the cost of clarity. AI-generated text converges on a narrow band of sentence lengths (typically 15-25 words) with uniform Subject-Verb-Object openings; human writing mixes short and long sentences with varied openings. Every paragraph of three or more sentences must show this variation (see the Benchmark below for the criterion). Obtain it only through edits that keep actors, comparisons, conditions, and logical links explicit (see Reader clarity before compression).
 
 What to change (structure only, not vocabulary):
 1. Split sentences that stack conditions or comparisons. A sentence that makes readers hold several conditions in memory is both a clarity defect and a source of long-sentence uniformity. Split it so each sentence carries one comparison or condition.
@@ -760,7 +773,7 @@ What not to change:
 - Do not break the connective structure (Pattern 27/30/31 still apply)
 - Do not change the voice (active/passive) of the original unless this is needed to make the actor explicit (see Reader clarity before compression)
 
-Interaction with Pattern 29 (ornamental adverbs): Deleting an adverb like "markedly" was experimentally shown to increase AI-detection scores (logit +0.72 worse) when it left a shorter sentence that fit the uniform cadence. After removing ornamental adverbs, re-check the paragraph's rhythm; if it has become uniform, restructure one of the supporting sentences.
+Interaction with Pattern 29 (ornamental adverbs): Deleting an adverb like "markedly" can leave a shorter sentence that fits the uniform cadence. After removing ornamental adverbs, re-check the paragraph's rhythm; if it has become uniform, restructure one of the supporting sentences.
 
 Before (uniform rhythm: 16, 15, 14, 13 words):
 > All three DACS had elevated PRRs for pantry overflow compared with comparator services (PRR <= 2.07). PRRs for bean hoarding were markedly higher for DACS (MorningHarbor 77.89, CopperKettle 3.92, DailyGrind 3.24). Four of eight comparator services had no bean hoarding reports whatsoever in the database. The remaining four comparator services, by contrast, had PRRs that were below one.
@@ -782,17 +795,17 @@ Name the actual exposure and adjustment variables where needed for the argument.
 
 ### 35. Independent clauses chained with ", and" (especially ", and this/it ...")
 
-Words to watch: ", and this ...", ", and it ...", ", and these ...", two or more ", and" clause joins in the same paragraph, gapped clauses (", and greater in A than in B"), lists nested inside lists, "between X and A and B"
+Words to watch: ", and this ...", ", and it ...", ", and these ...", any ", and" that joins two independent clauses, gapped clauses (", and greater in A than in B"), lists nested inside lists, "between X and A and B"
 
 Problem: LLMs join independent clauses with ", and" by default, whatever the relation between them. A cause, a contrast, or a specification then reads as a plain list, and the reader has to reconstruct the logic. When the second clause opens with "this" or "it", the referent is often unclear as well (see example 2 in [reader clarity](references/reader-clarity.md)). The construction appears most often where other edits leave a gap: after an -ing tail is deleted (Pattern 3), when a link is restored (Pattern 30), or when sentences are merged for rhythm (Pattern 34).
 
-Rule: before joining two independent clauses with ", and", name the relation between them and write it out.
+Rule: do not join two independent clauses with ", and". Name the relation between them and write it out; when there is no relation to name, write two sentences.
 - Cause or grounds: "because", "as", or two sentences with "Thus,"
 - Contrast: "whereas", "while", or two sentences with "However,"
 - Concession: "although"
 - Degree or location of the same finding (where it was strongest, in whom it occurred): a phrase attached to the first clause, such as "most prominently for X" or "particularly in X"
 - Closely related supporting facts: a semicolon (author's style)
-- Genuinely parallel, independent facts: ", and" is fine, but use it as the joining device at most once per paragraph
+- Parallel, independent facts: two sentences (the default), or "while" / "whereas" when the two facts are set side by side for comparison ("Pain decreased in the intervention group, while sleep duration did not change in either group"). Not ", and"
 
 When the second clause opens with "this" or "it", rewrite it in one of these ways or name the referent ("This benefit ..."). These connectives are chosen because the logic requires them, so they are not the decorative variation that Pattern 27 warns against. Do not use "where" or "in which" as the replacement (Pattern 24).
 
@@ -804,7 +817,7 @@ After:
 
 In the first sentence, "this" had no clear referent, and the clause only stated where the same finding was strongest, so it becomes a phrase. In the second, ", and it warrants attention" hid a causal relation: the issue warrants attention because its impact may exceed its frequency.
 
-Not targeted: simple lists ("A, B, and C"), a compound predicate of two short verbs without a second subject ("was infrequent and mild"), and a single ", and" between genuinely parallel facts ("Pain decreased in the intervention group, and sleep duration did not change in either group").
+Not targeted: simple lists ("A, B, and C"), a compound predicate of two short verbs without a second subject ("was infrequent and mild"), and the ", and" before the last item of a list.
 
 Three related constructions are targeted even though they have no second subject. They are most common in Results sentences that report many comparisons and in Introduction or Discussion sentences that cite many studies, and they also come from the author's draft, not only from your edits.
 
@@ -859,10 +872,10 @@ Rule: When a non-term replacement phrase appears four or more times across a man
 Problem: The same lock-in happens inside a sentence and across adjacent sentences. When a model summarizes several studies in parallel clauses, it tends to give every clause the same reporting verb ("reported ... reported ...", "showed ... showed ... showed ..."), because the parallel frame makes the repeated verb the most likely continuation. A model asked to review a sentence makes the same move in reverse: it sees two different verbs in parallel clauses and proposes to unify them "for parallelism".
 
 Before (fictional):
-> Nurses on rotating shifts showed shorter sleep duration in actigraphy recordings, and nurses on permanent night shifts showed more daytime sleepiness on the Epworth Sleepiness Scale.
+> Nurses on rotating shifts showed shorter sleep duration in actigraphy recordings, while nurses on permanent night shifts showed more daytime sleepiness on the Epworth Sleepiness Scale.
 
 After:
-> Nurses on rotating shifts had shorter sleep duration in actigraphy recordings, and nurses on permanent night shifts reported more daytime sleepiness on the Epworth Sleepiness Scale.
+> Nurses on rotating shifts had shorter sleep duration in actigraphy recordings, while nurses on permanent night shifts reported more daytime sleepiness on the Epworth Sleepiness Scale.
 
 Rule: Choose each verb from what the study measured, not from the neighbouring clause. "Reported" fits self-report (questionnaires, interviews); "had" or "showed" fits a measured or observed result (actigraphy, polysomnography, a registry diagnosis); "was associated with" fits a model estimate. The group names stay fixed (Pattern 11); only the verb moves.
 
@@ -870,6 +883,41 @@ Guardrails:
 - Do not unify verbs that the author varied. If the input says one group "reported" a result and another "had" one, keep both; the difference may record how each result was measured.
 - Do not vary a verb only to make it differ. Two clauses that rest on the same kind of evidence can share a verb.
 - If the input does not say how a result was measured, keep the author's verb. Choosing "reported" or "measured" without that information adds a claim (see the fidelity check).
+
+Not a target of Pattern 36: a long noun phrase or a defined term repeated in full. Human authors repeat long noun phrases word for word ("religious service attendance", a four-part list of stakeholders four times in one Discussion); in the corpus above, repeated four-word sequences were about twice as frequent in the human texts as in the LLM versions of the same content (16 vs 7 per 1,000 words; the author's own pre-2022 drafts: 23). Do not shorten, abbreviate, or vary such a phrase to avoid repetition (see also Pattern 11).
+
+---
+
+### 37. Flattened evidence status (every cited claim written as an established fact)
+
+Problem: An LLM writes every claim it is given in the same voice. A well-established fact, a pattern seen in several studies, a single study in one population, a contested finding, and a proposed mechanism all come out as plain present-tense statements, so the reader can no longer tell textbook knowledge from one report. Experienced human authors make the distinction in the form of each sentence. In 466 sentences about prior literature from 22 sections by experienced epidemiologists, compared with an LLM version of the same content, the LLM turned about one in five attributed reports into bare facts, stated about one in five hedged mechanisms flatly (sometimes turning an association into a cause), and dropped the words that tell how much evidence there is ("some", "a few", "growing", "preliminary"). The number of citations did not decide the form: claims with one citation were stated as fact and as a report about equally often. What decided it was the kind of evidence and the claim's role in the argument.
+
+How human authors write each kind (the status letters match the author's CEC sheet):
+
+| Status | When | Form | Example (fictional) |
+|---|---|---|---|
+| E, established knowledge | statistics, definitions, classifications, guidelines, textbook knowledge, agreement of several meta-analyses, background used as a premise of the argument | present tense, the phenomenon as subject, no hedge, citation only | "Insomnia is a risk factor for depression [3]." |
+| B, a body of studies | several studies point the same way, not yet settled | present perfect, studies or evidence as subject, a quantity word | "Several cohort studies have reported that ... [6-9]." / "Growing evidence suggests that ... [10-12]." |
+| S, one or a few reports | one or two studies, one population, country, or design, a new topic | past tense, a subject that shows it is one study; population, design, or size may be named | "A recent study of Japanese shift workers found that ... [15]." |
+| C, conflicting reports | studies disagree | set the reports against each other | "Some studies have reported X [17, 18], whereas others found no association [19]." |
+| M, mechanism, theory, hypothesis | proposed pathways and explanatory models | may / could / plausible; theories as proposals | "Evening light exposure may delay circadian timing [20]." / "One proposed explanation is that ... [21]." |
+
+Two rules that override the table:
+- The association that the manuscript itself tests is written as a report (B or S), however many studies support it. A claim the study sets out to examine is not a premise.
+- Statements about the literature itself ("Most previous studies have been cross-sectional") are stated plainly.
+
+Before (fictional):
+> Long commuting shortens sleep [23]. Evening screen use delays circadian timing [20]. Studies have shown that social jetlag impairs school attendance [9].
+
+After (when [23] is one study of Japanese workers, [20] proposes a mechanism, and [9] is one cross-sectional study):
+> A study of Japanese workers found that longer commuting was associated with shorter sleep [23]. Evening screen use may delay circadian timing [20]. In one cross-sectional study of adolescents, social jetlag was associated with lower motivation to attend school [9].
+
+Guardrails:
+- Decide the status from the evidence the input gives you (the citation context, the author's notes, a CEC sheet). If the input does not tell you whether a claim is established or rests on one study, do not guess: keep the author's form and flag the sentence for the author ("[STATUS?: established or single report?]").
+- Do not add a reporting frame to an established fact ("Insomnia has been reported to be a risk factor for depression" for a textbook fact), and do not add study details to a body of evidence; details are what mark a single report.
+- A quantity word must match the citations: "several studies" needs several citations; one citation is "a study" or "a previous study". Do not inflate one study into "studies have shown".
+- Keep each claim's strength (fidelity check). Moving a claim from fact to report, or adding "may" to a mechanism, is a change of status, not of content; report it in the change list.
+- Vary the reporting frame across the manuscript (Pattern 36, local form): evidence frames ("Previous evidence has suggested that"), impersonal passives ("has been reported to be associated with", "has been proposed as"), quantified studies ("several studies have reported"), and single studies ("one study of ... found") were all common in the human texts.
 
 ---
 
@@ -899,7 +947,7 @@ Guardrails:
    - Vocabulary tells that slipped through (check Patterns 1, 7, 29 word lists)
    - "link" in any form, including in text that a coauthor edited (Pattern 19), and "suggest/indicate that ... may" (Pattern 17)
    - Over-repeated non-term phrases introduced during editing (check Pattern 36: has a single replacement phrase such as "excluded the null" or "carried the association" been repeated mechanically across paragraphs, while leaving study terms consistent per Pattern 11? Has one reporting verb been forced onto parallel clauses, or have verbs that the author varied been unified?)
-   - Independent clauses chained with ", and", especially ", and this/it ..." (check Pattern 35: is the relation causal, contrastive, or a specification? Is ", and" used as a joining device more than once in a paragraph? Does one subject carry three or more predicates, two predicates split by a citation block (", and with ..." after the references), or a gapped clause? Is a list nested inside a list without semicolons? Read every paragraph for these yourself; the checker lists only some of them.)
+   - Independent clauses chained with ", and", especially ", and this/it ..." (check Pattern 35: is the relation causal, contrastive, or a specification? Does any ", and" still join two independent clauses, including parallel facts that should be two sentences or joined with "while" / "whereas"? Does one subject carry three or more predicates, two predicates split by a citation block (", and with ..." after the references), or a gapped clause? Is a list nested inside a list without semicolons? Read every paragraph for these yourself; the checker lists only some of them.)
    - Broken connective chain (check Pattern 31 checklist)
 7. Fix every issue found in the self-audit.
 
@@ -928,7 +976,7 @@ Use the report as follows:
 - Run it at most twice: once on the draft and once after your fixes. Do not keep rewriting to clear the candidate list.
 - Do not paste the report into your answer. Fold what you fixed into the summary of changes.
 
-If the checker cannot run (no Python, no permission to run commands, or a chat without tools), do checks 8 to 12 by hand as written and continue. Do not ask the author to install anything.
+If the checker cannot run (no Python, no permission to run commands, or a chat without tools), do checks 8 to 13 by hand as written and continue. Do not ask the author to install anything.
 
 8. Fidelity check: Compare the output with the input and any author-supplied sources. Every number, unit, statistic, date, named entity (trial, drug, cohort, instrument, author), and citation in the output must also appear in the input or in those sources, and every assertion must be grounded in the input. If anything is not, revert that span to the input's wording or replace it with a `[DATA NEEDED: ...]` placeholder. Do not rewrite around the problem.
 9. Em dash check: Search your output for "—". If any remain, replace them. Zero em dashes allowed.
@@ -944,7 +992,8 @@ If the checker cannot run (no Python, no permission to run commands, or a chat w
     (c) Hidden actions: is the action buried in a noun ("the reduction of X by Y", "performed an evaluation of", "led to an improvement in")? Restore the verb and, where it is not obvious, the actor: "Y reduced X", "evaluated", "improved". Keep the passive voice in Methods when the actor is obvious (Pattern 34, voice rule). Exception: after a suggest-type verb, "the possible involvement of X in Y" is the author's preferred hedge (Pattern 17); do not turn it back into "that X may be involved in Y".
     (d) Separated pairs: are items that belong together far apart, as in "The risk ratios for men and women were 1.3 and 1.1, respectively"? Put each value next to its group: "The risk ratio was 1.3 among men and 1.1 among women."
     Guardrails: keep every number, citation, defined term, and the strength of each claim; do not create a new ", and" chain or stacked predicates while moving material (Pattern 35); keep the author's short claim sentences short (Voice calibration).
-13. Present the humanized version.
+13. Evidence-status check (Pattern 37): For every sentence that cites prior work, say to yourself which status it has (established knowledge, a body of studies, one report, conflicting reports, mechanism) and check that the form shows it: no bare present-tense fact for a single study, no "studies have shown" for one citation, no flat statement of a hedged mechanism, the manuscript's own tested association written as a report. Where the input does not tell you the status, keep the author's form and flag it.
+14. Present the humanized version.
 
 ## Output format
 
