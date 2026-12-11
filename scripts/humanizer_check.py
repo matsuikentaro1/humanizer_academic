@@ -11,6 +11,7 @@ original. Standard library only. Always exits 0.
 Usage:
     python humanizer_check.py revised.txt
     python humanizer_check.py revised.txt --original original.txt
+    python humanizer_check.py revised.txt --original original.txt --keep step0_terms.txt
     python humanizer_check.py < revised.txt
 
 A single stream can carry both texts when it contains the two marker lines:
@@ -296,7 +297,7 @@ def repeated_reporting_verbs(para_sentences):
     return lines
 
 
-def check(revised, original=None):
+def check(revised, original=None, keep=None):
     out = []
     paras = list(paragraphs(revised))
     prose = "\n".join(paras)
@@ -357,17 +358,33 @@ def check(revised, original=None):
         if dropped:
             out.append("  " + ", ".join(dropped))
         # 4a. Wording shared with the original (rebuild mode, check 1a): share of the revision's
-        # four-word sequences that also occur in the original, with citations left out.
+        # four-word sequences that also occur in the original, with citations left out. The prose share
+        # leaves out sequences that touch an item copied by rule (a number, an abbreviation, or a step 0
+        # term passed with --keep), because statistics and fixed labels are shared by necessity.
+        keep_seqs = [tuple(re.findall(r"[a-z0-9']+", k.lower())) for k in (keep or []) if k.strip()]
+
         def four_grams(text):
-            plain = re.sub(r"\[[^\]]*\]|\([^)]*\d{4}[^)]*\)", " ", text.lower())
-            words = re.findall(r"[a-z0-9']+", plain)
-            return [tuple(words[i:i + 4]) for i in range(len(words) - 3)]
+            plain = re.sub(r"\[[^\]]*\]|\([^)]*\d{4}[^)]*\)", " ", text)
+            toks = re.findall(r"[A-Za-z0-9']+", plain)
+            low = [t.lower() for t in toks]
+            fixed = [bool(re.search(r"\d", t)) or (len(t) >= 2 and t.isupper()) for t in toks]
+            for seq in keep_seqs:
+                n = len(seq)
+                for i in range(len(low) - n + 1):
+                    if n and tuple(low[i:i + n]) == seq:
+                        for j in range(i, i + n):
+                            fixed[j] = True
+            return [(tuple(low[i:i + 4]), any(fixed[i:i + 4])) for i in range(len(low) - 3)]
         rev_grams = four_grams(revised)
         if rev_grams:
-            orig_grams = set(four_grams(original))
-            share = sum(g in orig_grams for g in rev_grams) / len(rev_grams)
-            out.append(f"Four-word sequences shared with the original: {share:.2f}"
-                       "  (rebuild mode only: see check 1a; in-place editing shares most of its wording by design)")
+            orig_grams = {g for g, _ in four_grams(original)}
+            share = sum(g in orig_grams for g, _ in rev_grams) / len(rev_grams)
+            prose_grams = [g for g, f in rev_grams if not f]
+            prose_share = sum(g in orig_grams for g in prose_grams) / len(prose_grams) if prose_grams else 0.0
+            out.append(f"Four-word sequences shared with the original, prose only: {prose_share:.2f}"
+                       f" ({len(prose_grams)} of {len(rev_grams)} sequences; all sequences: {share:.2f})"
+                       "  (rebuild mode only: check 1a reads the prose share; in-place editing shares most"
+                       " of its wording by design)")
 
     # 5. Clauses chained with ", and" (Pattern 35): sentences to read, not violations.
     out.append("")
@@ -435,6 +452,8 @@ def main():
     parser = argparse.ArgumentParser(description="Mechanical checks for humanizer_academic.")
     parser.add_argument("file", nargs="?", help="revised text (default: standard input)")
     parser.add_argument("--original", help="original text, for the number comparison")
+    parser.add_argument("--keep", help="file with the step 0 terms and labels of rebuild mode, one per line;"
+                        " sequences that touch them are left out of the prose share of check 1a")
     args = parser.parse_args()
 
     try:
@@ -445,7 +464,8 @@ def main():
             original, revised = split_stream(data)
         if args.original:
             original = read_text(args.original)
-        report = check(revised, original)
+        keep = read_text(args.keep).splitlines() if args.keep else None
+        report = check(revised, original, keep)
     except Exception as error:  # never block the edit on a checker problem
         report = f"humanizer_check could not run ({error}). Do the checks by hand."
 

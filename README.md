@@ -160,20 +160,14 @@ The skill explicitly **preserves** standard academic writing that was previously
 
 These are only flagged when used in excessive clusters or without supporting citations/data.
 
-## Two Methods, Chosen by the Text
+## Two Ways of Working
 
-The skill picks the method; you do not have to ask for one.
+humanizer_academic decides how to work from who wrote the text.
 
-- **Edit in place** with the 37 patterns: text you wrote, sections a detector already judges human-written, Methods, Results, abstracts, letters, and responses to reviewers.
-- **Rebuild** an Introduction or Discussion that an LLM drafted. Editing such a section sentence by sentence keeps the content and arrangement the LLM chose, and current AI detectors still recognize it. Rebuild mode ([`references/rebuild-mode.md`](references/rebuild-mode.md)) works in five steps:
+- **Rebuilding**: for any section of a paper that an AI drafted: Abstract, Introduction, Methods, Results, or Discussion. Sentence-level edits are not enough for such text, because it keeps the AI's choice and order of content. The skill removes redundant passages, lists the claims that remain, and writes the section again from those claims. Numbers, citations, key terms, and the labels of your groups and analyses are kept exactly, statements a journal prescribes (such as an AI-use declaration) are left unchanged, the length stays about the same, and you receive a list of everything removed so that you can put any of it back.
+- **Editing**: for text you wrote or revised yourself, and for cover letters and responses to reviewers. The skill keeps the content and structure and removes AI phrasing sentence by sentence.
 
-1. List what must not change (numbers, citations, abbreviations, proper names).
-2. Delete redundant content (restatements, repeated statements of the study's own results, announcements, speculation beyond one explanation, summary sentences) and record every deletion.
-3. Reduce what remains to a list of claims written in keywords.
-4. Have the section written again from that list by a writer that never sees the original, preferably a model of another family.
-5. Check numbers, citations, coverage, and length (at most 105% of the input), then report every change to the author.
-
-If the skill cannot tell who drafted a section, it asks that one question. Every deletion is reported and can be restored. No detector verdict is promised.
+If the skill cannot tell who wrote a section, it asks you. Sections built around a dense causal mediation analysis are the hardest case: rebuilding helps them less than other sections.
 
 ## Full Example
 
@@ -227,7 +221,7 @@ When you change the version, update all of the following in the same commit:
 
 ## Version History
 
-- **3.1.0** - The skill now chooses the method from the text instead of offering rebuild mode as an option: an Introduction or Discussion drafted by an LLM is rebuilt, and text the author wrote, sections already judged human-written, Methods, Results, abstracts, and letters are edited in place. When the skill cannot tell who drafted a section, it asks that one question.
+- **3.1.0** - The skill now decides by itself whether to edit a text sentence by sentence or to rebuild it, instead of offering rebuilding as an option. Introductions and Discussions are rebuilt; other sections are edited.
 - **3.0.1** - In an Introduction, sentence-initial "However" is kept for the one turn the section is built on, usually the gap (Pattern 31 and rebuild-mode rule 17). Other oppositions are written with a fronted "Although" clause, "whereas" or "but" inside the sentence, a mid-sentence "however", or "In contrast" for two named things. A sentence-opening "Of note," or "Notably," is the author's emphasis marker: rebuild mode no longer deletes it as padding, records it in the ledger, and keeps it at most once per section.
 - **3.0.0** - Major update in response to more accurate AI detectors. Current detectors recognize an LLM-written section even after thorough rewording, so this version adds a mode that rebuilds a section instead of editing its sentences, and revises several patterns.
   - Added rebuild mode (`references/rebuild-mode.md`), a procedure for an Introduction or Discussion drafted by an LLM: delete redundant content (including repeated statements of the study's own results), reduce the rest to a list of claims, have the section written again from that list by a writer that does not see the original, check numbers, citations, and coverage, and report every change to the author. The output stays within 105% of the input length.
