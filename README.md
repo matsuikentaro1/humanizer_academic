@@ -160,9 +160,12 @@ The skill explicitly **preserves** standard academic writing that was previously
 
 These are only flagged when used in excessive clusters or without supporting citations/data.
 
-## Rebuild Mode (v3.0)
+## Two Methods, Chosen by the Text
 
-The 37 patterns edit sentences in place, which suits text the author wrote. An Introduction or Discussion that an LLM drafted from scratch keeps the content and arrangement the LLM chose however its sentences are edited, and current AI detectors still recognize it. Rebuild mode is a separate, opt-in procedure for that case ([`references/rebuild-mode.md`](references/rebuild-mode.md)):
+The skill picks the method; you do not have to ask for one.
+
+- **Edit in place** with the 37 patterns: text you wrote, sections a detector already judges human-written, Methods, Results, abstracts, letters, and responses to reviewers.
+- **Rebuild** an Introduction or Discussion that an LLM drafted. Editing such a section sentence by sentence keeps the content and arrangement the LLM chose, and current AI detectors still recognize it. Rebuild mode ([`references/rebuild-mode.md`](references/rebuild-mode.md)) works in five steps:
 
 1. List what must not change (numbers, citations, abbreviations, proper names).
 2. Delete redundant content (restatements, repeated statements of the study's own results, announcements, speculation beyond one explanation, summary sentences) and record every deletion.
@@ -170,7 +173,7 @@ The 37 patterns edit sentences in place, which suits text the author wrote. An I
 4. Have the section written again from that list by a writer that never sees the original, preferably a model of another family.
 5. Check numbers, citations, coverage, and length (at most 105% of the input), then report every change to the author.
 
-It is never the default: the skill uses it only when the author asks and accepts deletions, and never for Methods, Results, or text the author wrote. It does not promise a detector verdict.
+If the skill cannot tell who drafted a section, it asks that one question. Every deletion is reported and can be restored. No detector verdict is promised.
 
 ## Full Example
 
@@ -224,9 +227,10 @@ When you change the version, update all of the following in the same commit:
 
 ## Version History
 
+- **3.1.0** - The skill now chooses the method from the text instead of offering rebuild mode as an option: an Introduction or Discussion drafted by an LLM is rebuilt, and text the author wrote, sections already judged human-written, Methods, Results, abstracts, and letters are edited in place. When the skill cannot tell who drafted a section, it asks that one question.
 - **3.0.1** - In an Introduction, sentence-initial "However" is kept for the one turn the section is built on, usually the gap (Pattern 31 and rebuild-mode rule 17). Other oppositions are written with a fronted "Although" clause, "whereas" or "but" inside the sentence, a mid-sentence "however", or "In contrast" for two named things. A sentence-opening "Of note," or "Notably," is the author's emphasis marker: rebuild mode no longer deletes it as padding, records it in the ledger, and keeps it at most once per section.
 - **3.0.0** - Major update in response to more accurate AI detectors. Current detectors recognize an LLM-written section even after thorough rewording, so this version adds a mode that rebuilds a section instead of editing its sentences, and revises several patterns.
-  - Added rebuild mode (`references/rebuild-mode.md`), an opt-in procedure for an Introduction or Discussion drafted by an LLM: delete redundant content (including repeated statements of the study's own results), reduce the rest to a list of claims, have the section written again from that list by a writer that does not see the original, check numbers, citations, and coverage, and report every change to the author. The output stays within 105% of the input length.
+  - Added rebuild mode (`references/rebuild-mode.md`), a procedure for an Introduction or Discussion drafted by an LLM: delete redundant content (including repeated statements of the study's own results), reduce the rest to a list of claims, have the section written again from that list by a writer that does not see the original, check numbers, citations, and coverage, and report every change to the author. The output stays within 105% of the input length.
   - Added Pattern 37 (flattened evidence status): each cited claim is written in the form its evidence supports, from established fact to a single report or a proposed mechanism.
   - Pattern 35 no longer allows ", and" between independent facts. Pattern 31 keeps sentence-initial connectives, and Pattern 36 no longer applies to long noun phrases repeated in full.
   - The checker prints the share of wording that a revision shares with the original.

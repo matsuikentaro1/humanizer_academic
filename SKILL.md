@@ -1,6 +1,6 @@
 ---
 name: humanizer_academic
-version: 3.0.1
+version: 3.1.0
 description: |
   Remove signs of AI-generated writing from academic medical papers. Use when editing
   or reviewing manuscripts to make them sound more natural and professionally written.
@@ -45,14 +45,15 @@ When given text to humanize:
 7. Be specific, using only supplied facts - Replace vague claims with concrete data and citations only when those data appear in the manuscript itself or in sources the author supplied. Never insert a figure, statistic, named entity, or reference from your own knowledge into the rewritten text. If the needed data are not supplied, keep the author's wording or insert a placeholder such as `[DATA NEEDED: effect size and trial]`. If you can recall a plausible candidate, list it separately under "Candidate data for the author" in the Output format (unverified, not inserted)
 8. Follow the two-pass process - Draft, self-audit for remaining AI tells, then finalize (see Process section)
 
-## Rebuild mode (Introduction or Discussion drafted from scratch by an LLM)
+## Choosing the method: rebuild or edit in place
 
-The patterns in this file edit sentences in place. For an Introduction or a Discussion that an LLM wrote from scratch, in-place editing changes the wording but leaves the selection and arrangement of content that the LLM produced. A separate procedure handles this case: delete redundant content, reduce the section to a list of claims, and have it written again from that list.
+The author always wants the result to read as human-written academic prose, so do not offer the two methods as options. Choose the one that fits the text:
 
-- Use it only when the author asks for a rebuild or says that pattern-level editing was not enough, and only after confirming that the author accepts deletions (use AskUserQuestion when available). It is never the default.
-- Do not use it for text the author wrote or has approved sentence by sentence, or for Methods, Results, abstracts, and letters.
+- **Rebuild** an Introduction or a Discussion (including its limitations paragraph) that an LLM drafted, for example from bullet points, a fact sheet, or a prompt. Editing such a section in place changes its wording but keeps the selection and arrangement of content that the LLM produced. Rebuild mode deletes redundant content, reduces the section to a list of claims, and has it written again from that list ([rebuild mode](references/rebuild-mode.md)).
+- **Edit in place** with the patterns in this file: text the author wrote or has approved sentence by sentence, a section that a detector already judges human-written, Methods, Results, abstracts, letters, and responses to reviewers. Rebuilding these would delete the author's content or voice and gains nothing.
+- If you cannot tell whether the author or an LLM drafted the section, ask that one question (use AskUserQuestion when available) and choose from the answer. Before rebuilding, tell the author that redundant content will be deleted and the wording will change throughout; every deletion is reported and can be restored.
 - Read [rebuild mode](references/rebuild-mode.md) and follow it in full. Inside rebuild mode its rules take precedence over Pattern 34, the sentence-length and connective items of Voice calibration, and the ", and" allowance in Pattern 35; the file lists each difference.
-- The detector results reported for this procedure, including one-run tests of the frozen procedure on 13 sections (10 judged human), were obtained with a writer of another model family (a Gemini model) for the writing step. With a writer of your own family the procedure still runs, but its effect on detectors is less reliable and partly untested; tell the author which writer was used.
+- The writing step works best with a writer of another model family. With a writer of your own family the procedure still runs, but its effect on detectors is less reliable; tell the author which writer was used.
 - Every deletion and every changed claim is reported to the author. The fidelity rules of this file (no invented facts, `[DATA NEEDED: ...]` placeholders, numbers and citations preserved) apply unchanged.
 
 ---

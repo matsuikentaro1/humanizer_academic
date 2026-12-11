@@ -1,18 +1,15 @@
 # Rebuild mode: sections that an LLM drafted from scratch
 
-Rebuild mode is a separate procedure from the pattern-by-pattern editing in SKILL.md. Instead of editing sentences in place, it removes redundant content, reduces the section to a list of claims, and has the section written again from that list. Use it only under the conditions below.
+Rebuild mode is a separate procedure from the pattern-by-pattern editing in SKILL.md. Instead of editing sentences in place, it removes redundant content, reduces the section to a list of claims, and has the section written again from that list. SKILL.md ("Choosing the method") decides when it is used; the conditions are repeated below.
 
 ## When to use it
 
-Use rebuild mode when all of the following hold:
-
-- The text is an Introduction or a Discussion (including its limitations paragraph) that an LLM wrote from scratch, for example from bullet points or a fact sheet.
-- The author asks for a rebuild, or tells you that pattern-level editing left the text reading as machine-written.
-- The author accepts that some content will be deleted and that the wording will change throughout. Confirm this before you start. Rebuild mode deletes sentences; ordinary editing does not.
+Use rebuild mode, without waiting to be asked, when the text is an Introduction or a Discussion (including its limitations paragraph) that an LLM drafted, for example from bullet points, a fact sheet, or a prompt. If you cannot tell who drafted it, ask that one question. Before you start, tell the author that redundant content will be deleted and the wording will change throughout; every deletion is reported in step 5 and can be restored.
 
 Do not use it for:
 
 - Text the author wrote, or text whose content the author has already approved sentence by sentence. Edit such text in place with the patterns in SKILL.md.
+- A section that a detector already judges human-written or mixed. In testing, rebuilding such a section moved it toward the AI side.
 - Methods and Results. These sections report procedures and numbers, and rebuilding them gave no benefit in testing.
 - Abstracts, cover letters, and responses to reviewers.
 
