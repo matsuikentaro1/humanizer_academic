@@ -2,15 +2,15 @@
 <html>
 <head>
 <meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Inter:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --navy: #1b2f4a;
+    --navy: #16294a;
     --navy-2: #2c4a72;
     --gold: #e3a92b;
-    --mask: #d6e4f2;
     --paper: #fbf8f1;
     --red: #c8473c;
+    --ins: #2b7a68;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1280px; height: 400px; background: transparent; }
@@ -22,17 +22,18 @@
   /* manuscript ruling */
   .rules {
     position: absolute; inset: 0;
-    background-image: repeating-linear-gradient(to bottom, transparent 0 39px, rgba(44,74,114,0.08) 39px 40px);
+    background-image: repeating-linear-gradient(to bottom, transparent 0 39px, rgba(44,74,114,0.07) 39px 40px);
   }
   .margin { position: absolute; top: 0; bottom: 0; left: 64px; width: 2px; background: rgba(200,71,60,0.22); }
-  /* struck-through AI vocabulary */
-  .words { position: absolute; inset: 0; font-family: 'JetBrains Mono', monospace; font-size: 17px; color: rgba(27,47,74,0.34);
-    -webkit-mask-image: linear-gradient(to right, transparent 400px, #000 520px, #000 1150px, transparent 1270px); }
-  .words span { position: absolute; white-space: nowrap; }
-  .words span::after {
-    content: ''; position: absolute; left: -3px; right: -3px; top: 52%;
-    height: 2.5px; background: rgba(200,71,60,0.55); border-radius: 2px; transform: rotate(-2deg);
-  }
+
+  /* faint manuscript paragraph behind everything; a few sentences edited in place */
+  .page { position: absolute; left: 92px; right: 40px; top: 9px; font-family: 'Source Serif 4', serif; font-size: 15.5px;
+    line-height: 40px; text-align: justify; color: rgba(27,47,74,0.10); }
+  .page del { color: rgba(27,47,74,0.12); text-decoration: line-through; text-decoration-color: rgba(200,71,60,0.26);
+    text-decoration-thickness: 1.5px; }
+  .page ins { text-decoration: underline; text-decoration-color: rgba(43,122,104,0.22); text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px; color: rgba(43,122,104,0.24); }
+
   .icon-wrap {
     position: absolute; left: 96px; top: 52px; width: 296px; height: 296px;
     border-radius: 50%;
@@ -40,36 +41,37 @@
     box-shadow: 0 10px 30px rgba(27,47,74,0.16), inset 0 0 0 5px var(--navy);
   }
   .icon-wrap img { position: absolute; left: -14px; top: -30px; width: 330px; height: 330px; filter: drop-shadow(0 6px 10px rgba(27,47,74,0.18)); }
-  .text { position: absolute; left: 456px; top: 104px; right: 48px; }
+
+  /* soft paper behind the title block so the name stands clear of the edits */
+  .veil {
+    position: absolute; left: 360px; top: 70px; width: 920px; height: 260px;
+    background: radial-gradient(ellipse 64% 64% at 48% 50%, var(--paper) 70%, rgba(251,248,241,0) 100%);
+  }
+  .text { position: absolute; left: 438px; top: 112px; right: 36px; }
   .wordmark {
-    font-family: 'Fraunces', serif; font-weight: 700; font-size: 66px; letter-spacing: -1px;
-    color: var(--navy); line-height: 1;
+    font-family: 'Fraunces', serif; font-weight: 800; font-size: 96px; letter-spacing: -2px;
+    color: var(--navy); line-height: 0.95; white-space: nowrap; display: inline-block; position: relative;
   }
   .wordmark .us { color: var(--gold); }
   .tag {
-    margin-top: 18px; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 25px;
+    margin-top: 16px; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 23px;
     color: var(--navy-2); line-height: 1.35;
   }
-  .meta { margin-top: 26px; display: flex; gap: 12px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 17px; }
+  .meta { margin-top: 20px; display: flex; gap: 12px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 17px; }
   .pill { padding: 7px 16px; border-radius: 999px; background: var(--navy); color: #fff; }
   .pill.gold { background: var(--gold); color: var(--navy); }
   .pill.ghost { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
-  /* fade words behind text block */
-  .veil {
-    position: absolute; left: 450px; top: 70px; width: 790px; height: 260px;
-    background: radial-gradient(ellipse at 45% 50%, var(--paper) 55%, rgba(251,248,241,0) 75%);
-  }
 </style>
 </head>
 <body>
 <div class="banner">
   <div class="rules"></div>
   <div class="margin"></div>
-  <div class="words" id="words"></div>
-  
+  <div class="page">Short sleep was associated with a higher risk of depressive symptoms at follow-up, independently of symptoms at baseline. <del>This finding underscores the pivotal role of sleep in mental health.</del> <ins>The association weakened after adjustment for insomnia, but it remained.</ins> Similar associations have been reported in cohorts of adolescents and of older adults [12, 13], and our results extend them to workers whose schedules vary from week to week. In contrast, long sleep was associated with depressive symptoms only among participants with a chronic illness, which suggests that long sleep partly reflects poor health rather than causing it. <del>Several mechanisms may underlie this association.</del> Experimental sleep restriction has been shown to increase negative mood on the following day [14]; because short sleep preceded the outcome in our data, reverse causation is a less likely explanation for the association with short sleep, although it cannot be excluded for long sleep. Of note, the association was similar in men and women. Some limitations should be noted. First, sleep duration was self-reported, which may have misclassified participants who slept less than they reported; this would have weakened the association. <del>Taken together, these findings pave the way for future interventions.</del> <ins>Second, shift work was recorded only at baseline.</ins> Third, participants who left the cohort had more depressive symptoms at baseline, so the association may have been underestimated. Despite these limitations, the cohort was large, the follow-up was long, and the outcome was measured with the same instrument at every wave, which allowed changes in symptoms to be compared across the whole study period and across groups of workers with different schedules.</div>
+  <div class="veil"></div>
   <div class="icon-wrap"><img src="../icon.png" alt=""></div>
   <div class="text">
-    <div class="wordmark">humanizer<span class="us">_</span>academic</div>
+    <div class="wordmark" id="wordmark">humanizer<span class="us">_</span>academic</div>
     <div class="tag">Remove signs of AI writing from medical manuscripts</div>
     <div class="meta">
       <span class="pill">Works with any LLM</span>
@@ -79,22 +81,10 @@
   </div>
 </div>
 <script>
-  const vocab = ['delve', 'pivotal', 'underscores', 'tapestry', 'evolving landscape', 'showcases',
-    'multifaceted', 'intricate interplay', 'serves as', 'highlighting', ', and this', 'groundbreaking',
-    'fostering', 'a testament to', 'markedly', 'via', 'holistic', 'crucial', 'garnered', 'In other words,',
-    'vibrant', 'yielded', 'linked to', 'Beyond', 'remarkably'];
-  const box = document.getElementById('words');
-  const rows = [30, 70, 330, 370];
-  let k = 0;
-  rows.forEach((y, r) => {
-    let x = 440 + (r % 2 ? 44 : 0);
-    while (x < 1260) {
-      const s = document.createElement('span');
-      s.textContent = vocab[k++ % vocab.length];
-      s.style.left = x + 'px'; s.style.top = (y - 13) + 'px';
-      box.appendChild(s);
-      x += s.getBoundingClientRect().width + 46 + (k * 37 % 40);
-    }
+  // fit the name to the space right of the icon
+  document.fonts.ready.then(() => {
+    const w = document.getElementById('wordmark'), max = 1280 - 438 - 36;
+    let fs = 96; while (w.getBoundingClientRect().width > max && fs > 60) { fs -= 1; w.style.fontSize = fs + 'px'; }
   });
 </script>
 </body>
