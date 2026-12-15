@@ -345,6 +345,23 @@ def check(revised, original=None, keep=None):
     out.append(f"Repeated openers: {len(opener_lines)}")
     out.extend(opener_lines)
 
+    # Presence only: the editor checks meaning, repetitions and permitted deletions.
+    if keep is not None:
+        terms = dict.fromkeys(" ".join(k.split()) for k in keep if k.strip())
+        flat = " ".join(revised.split())
+        missing = []
+        for term in terms:
+            pattern = re.escape(term)
+            if re.match(r"\w", term[0]):
+                pattern = r"(?<!\w)" + pattern
+            if re.match(r"\w", term[-1]):
+                pattern += r"(?!\w)"
+            if not re.search(pattern, flat):
+                missing.append(term)
+        out.append("")
+        out.append(f"Step 0 items without an exact match (review case and deletions): {len(missing)}")
+        out.extend(f"  - {term}" for term in missing)
+
     # 4. Numbers (fidelity check).
     if original is not None:
         out.append("")
@@ -380,11 +397,14 @@ def check(revised, original=None, keep=None):
             orig_grams = {g for g, _ in four_grams(original)}
             share = sum(g in orig_grams for g, _ in rev_grams) / len(rev_grams)
             prose_grams = [g for g, f in rev_grams if not f]
-            prose_share = sum(g in orig_grams for g in prose_grams) / len(prose_grams) if prose_grams else 0.0
-            out.append(f"Four-word sequences shared with the original, prose only: {prose_share:.2f}"
+            prose_share = (f"{sum(g in orig_grams for g in prose_grams) / len(prose_grams):.2f}"
+                           if prose_grams else "N/A (check manually)")
+            out.append(f"Four-word sequences shared with the original, prose only: {prose_share}"
                        f" ({len(prose_grams)} of {len(rev_grams)} sequences; all sequences: {share:.2f})"
                        "  (rebuild mode only: check 1a reads the prose share; in-place editing shares most"
                        " of its wording by design)")
+        else:
+            out.append("Four-word sequences shared with the original, prose only: N/A (check manually)")
 
     # 5. Clauses chained with ", and" (Pattern 35): sentences to read, not violations.
     out.append("")
@@ -452,8 +472,8 @@ def main():
     parser = argparse.ArgumentParser(description="Mechanical checks for humanizer_academic.")
     parser.add_argument("file", nargs="?", help="revised text (default: standard input)")
     parser.add_argument("--original", help="original text, for the number comparison")
-    parser.add_argument("--keep", help="file with the step 0 terms and labels of rebuild mode, one per line;"
-                        " sequences that touch them are left out of the prose share of check 1a")
+    parser.add_argument("--keep", help="step 0 items, one per line. Report missing exact matches and"
+                        " exclude sequences touching these items from the prose share of check 1a")
     args = parser.parse_args()
 
     try:

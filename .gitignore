@@ -3,3 +3,7 @@
 
 # Local backups of replaced files
 trash/
+
+# Python bytecode
+__pycache__/
+*.pyc
