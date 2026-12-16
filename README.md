@@ -6,13 +6,13 @@
 
 A skill that removes signs of AI-generated writing from academic medical papers, making them sound more natural and professionally written.
 
-The main instructions are in `SKILL.md`, with reusable examples in `references/reader-clarity.md` and a separate procedure for LLM-drafted sections in `references/rebuild-mode.md`. All are plain text, so you do not need Claude Code to use them. `scripts/humanizer_check.py` is an optional checker for agents that can run commands; the skill works without it.
+The main instructions are in `SKILL.md`, with reusable examples in `references/reader-clarity.md` and a separate procedure for LLM-drafted sections in `references/rebuild-mode.md`, whose writing rules are in `references/writing-rules.md`. All are plain text, so you do not need Claude Code to use them. `scripts/humanizer_check.py` is an optional checker for agents that can run commands; the skill works without it.
 
 ## Usage
 
 ### In a browser (Claude, ChatGPT, or anything that takes an attachment)
 
-1. Download [`SKILL.md`](SKILL.md) and [`references/reader-clarity.md`](references/reader-clarity.md) from this repository. Add [`references/rebuild-mode.md`](references/rebuild-mode.md) if you want rebuild mode (see below).
+1. Download [`SKILL.md`](SKILL.md) and [`references/reader-clarity.md`](references/reader-clarity.md) from this repository. Add [`references/rebuild-mode.md`](references/rebuild-mode.md) and [`references/writing-rules.md`](references/writing-rules.md) if you want rebuild mode (see below).
 2. Upload the files to the chat along with the text you want to edit.
 3. Ask: `Apply this skill to the following manuscript text: [your text]`
 
@@ -34,8 +34,8 @@ Or, from a downloaded copy of the repository:
 ```bash
 mkdir -p ~/.claude/skills/humanizer_academic/references ~/.claude/skills/humanizer_academic/scripts
 cp SKILL.md ~/.claude/skills/humanizer_academic/
-cp references/reader-clarity.md references/rebuild-mode.md ~/.claude/skills/humanizer_academic/references/
-cp scripts/humanizer_check.py ~/.claude/skills/humanizer_academic/scripts/
+cp references/reader-clarity.md references/rebuild-mode.md references/writing-rules.md ~/.claude/skills/humanizer_academic/references/
+cp scripts/humanizer_check.py scripts/build_writer_prompt.py ~/.claude/skills/humanizer_academic/scripts/
 ```
 
 #### Optional checker
