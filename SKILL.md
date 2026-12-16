@@ -90,7 +90,7 @@ Author's structural habits:
 - Methods sections are predominantly passive; Discussion mixes passive with "we"
 - Hedging is calibrated: single-layer ("may be," "suggests that"), not multi-layer. After a suggest-type verb, the hedge goes in a noun phrase ("suggesting the possible involvement of X in Y"), not in a "that ... may" clause (Pattern 17)
 - Never uses "link" in any form ("linked to", "the link between"); earlier findings "have been reported to be associated with" (Pattern 19)
-- No em dashes (author does not use them)
+- Em dashes rare (at most one per paragraph, for a short aside)
 
 How to apply: When removing an AI pattern, ask "how would the author have written this?" and draw from the repertoire above. Do not introduce constructions the author would not use, such as staccato drama. Preserve explicitly approved first-person opinions and expectations; do not weaken them merely to match a generic academic voice.
 
@@ -354,11 +354,11 @@ After:
 
 ## Style patterns
 
-### 13. Em dash elimination
+### 13. Em dash overuse
 
-Rule: Replace every em dash (—) in the output, including ones that look natural or serve a standard parenthetical function.
+Rule: Keep em dashes (—) rare: at most one per paragraph, for a short aside that reads better set off than in commas. Replace the others.
 
-Problem: Em dashes are one of the most recognizable markers of AI-generated text. LLMs insert them far more frequently than human writers, so even a single em dash can flag a document as potentially AI-written, and the author does not use them.
+Problem: LLMs insert em dashes far more often than human writers, several to a paragraph and for drama. A single dash for a short aside is normal in published papers.
 
 Replacement options (choose the best fit for each case):
 - Parenthetical/appositive → commas: "X—a type of Y—does Z" → "X, a type of Y, does Z"
@@ -371,11 +371,8 @@ Before (multiple em dashes):
 After:
 > SGLT2 inhibitors, a relatively new drug class, have transformed heart failure treatment. The benefits (a 35% reduction in hospitalization) appeared within the first months of treatment.
 
-Before (a single, natural-looking em dash, which is also replaced):
+A single, natural em dash pair for a short aside may stay:
 > Among the subjective dimensions of sleep, the feeling of restfulness upon awakening—often termed restorative or refreshing sleep—is a particularly important clinical indicator.
-
-After:
-> Among the subjective dimensions of sleep, the feeling of restfulness upon awakening, often termed restorative or refreshing sleep, is a particularly important clinical indicator.
 
 ---
 
@@ -982,7 +979,7 @@ Use the report as follows:
 If the checker cannot run (no Python, no permission to run commands, or a chat without tools), do checks 8 to 13 by hand as written and continue. Do not ask the author to install anything.
 
 8. Fidelity check: Compare the output with the input and any author-supplied sources. Every number, unit, statistic, date, named entity (trial, drug, cohort, instrument, author), and citation in the output must also appear in the input or in those sources, and every assertion must be grounded in the input. If anything is not, revert that span to the input's wording or replace it with a `[DATA NEEDED: ...]` placeholder. Do not rewrite around the problem.
-9. Em dash check: Search your output for "—". If any remain, replace them. Zero em dashes allowed.
+9. Em dash check: Search your output for "—". If a paragraph has more than one em dash (a pair around one aside counts as one), replace the extras.
 10. Paragraph cohesion check (Pattern 31): Re-read every paragraph top to bottom: (a) first sentence states the paragraph's claim; (b) every subsequent sentence is linked to the previous one by a connective or echoed key word; (c) paragraph-opening contrast/continuity markers survive where the argument needs them. If any link was broken, repair it. Choppy, disconnected prose is not acceptable humanized output.
 11. Rhythm and readability check (Pattern 34): This check is mandatory. (a) Apply the Pattern 34 criterion to every paragraph of three or more sentences. If all sentences fall within a 5-word range of each other, restructure at least one supporting sentence (split a sentence that stacks conditions, combine related supporting sentences, or reposition clauses). Never merge a short claim sentence to do this. (b) Re-read for one-pass comprehension: no restructuring may hide an actor, comparison, or condition. Remove redundant summaries; preserve concrete interpretation, necessary qualifications, and approved author opinions.
 12. Reader-expectation check (sentence structure): This check is mandatory and applies to the author's sentences as well as to your edits. Read every sentence once more and ask four questions. Fix only the sentences that fail; leave sentences that pass as they are. Examples are fictional.
@@ -1026,7 +1023,7 @@ After (Humanized):
 > The diagnosis of heart failure at baseline was based solely on the report of investigators, with no measures of cardiac function or biomarkers recorded. Empagliflozin reduced heart failure hospitalization and cardiovascular death when added to standard care. The benefit was consistent in patients with and without heart failure at baseline.
 
 Changes made:
-- Eliminated all em dashes ("—") per Pattern 13
+- Reduced em dashes ("—") per Pattern 13
 - Removed significance inflation ("pivotal challenge", "evolving landscape", "groundbreaking", "cornerstone")
 - Removed promotional language ("profound impact", "remarkable finding", "exciting findings")
 - Removed the unsupported vague attribution ("Studies have shown" with no citation) and let the specific trial result carry the claim (note: "Prior studies have shown that..." followed by citations would be preserved)
