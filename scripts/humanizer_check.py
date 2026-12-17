@@ -381,7 +381,9 @@ def check(revised, original=None, keep=None):
         keep_seqs = [tuple(re.findall(r"[a-z0-9']+", k.lower())) for k in (keep or []) if k.strip()]
 
         def four_grams(text):
-            plain = re.sub(r"\[[^\]]*\]|\([^)]*\d{4}[^)]*\)", " ", text)
+            # Author-year citations only: "(Kim et al., 2013)" has a word; approval numbers inside fixed
+            # text ("(2025-1-523)", "(A2025-083)") do not and must stay, so that a --keep line matches.
+            plain = re.sub(r"\[[^\]]*\]|\([^)]*[A-Za-z]{2,}[^)]*\d{4}[^)]*\)", " ", text)
             toks = re.findall(r"[A-Za-z0-9']+", plain)
             low = [t.lower() for t in toks]
             fixed = [bool(re.search(r"\d", t)) or (len(t) >= 2 and t.isupper()) for t in toks]

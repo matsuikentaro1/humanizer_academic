@@ -54,6 +54,10 @@ Before deleting anything, list:
 
 Write these items, one per line, to a file for the checker's --keep option (check 1a). These are checked mechanically at the end. All of them must survive, except those inside sentences that step 1 deletes and reports.
 
+Also copy the fixed text, in input order, to a second file for step 3 (`fixed.txt`): one block per paragraph or per run of fixed sentences, blocks separated by a blank line. A sub-label stays with nothing after it ("Methods:"). The writer does not write these blocks; the ledger marks their places.
+
+Unlabelled paragraphs after the Conclusions of an Abstract (a statement of significance, highlights, or a plain-language summary) are a separate element. Rebuild them as their own short text from their own claims; a result they repeat from the Abstract is not a P1 repeat.
+
 ### Step 1. Deletion
 
 Delete by removing exact spans. In this step do not rewrite, merge, reorder, or add words. After a deletion the rest of the sentence must still be grammatical with at most a capital letter or a comma adjusted; if it is not, do not delete.
@@ -110,18 +114,20 @@ Convert what remains into a list of claims. The writer in step 3 works from this
 - A claim made of statistics will look like the input because its numbers and notation are copied. That is expected; the words around them are still yours.
 - Do not add a list of "terms to use exactly" beyond the step 0 items, and do not split a sentence into more claims than it has propositions.
 - Do not resolve what the input leaves open (an unnamed comparison group, an unstated time point, a "this" with two possible referents). Record it as "not specified" and list it for the author in the change report.
+- Record only what the input states. A comparison, a contrast, a frequency, or a label you infer is not a claim, even when it seems implied: in testing, ledgers turned "mainly" into "rather than researcher-rated functioning", added "daily" and "(users vs non-users)", and the writer then printed them.
+- Mark the place of each block of fixed text with [FIXED 1], [FIXED 2], ... in input order: on a line of its own where the block is a paragraph or a sub-label, or between the claims it stands between inside a paragraph. Fixed text stays where the input has it; do not move it into a paragraph of its own.
 - Relations come from the text that remains after step 1. Do not carry over a relation that only a deleted sentence stated.
-- Keep the original order of paragraphs and claims.
+- Keep the original order of paragraphs and claims. Paragraph numbers follow topics, not the input's line breaks: when consecutive input paragraphs report the same analysis for another time point, group, or model (T1 results, then "At T2, a similar pattern emerged"), give them one paragraph number, as an author would write one paragraph.
 
 ### Step 3. Writing from the ledger
 
 The writer must not see the original sentences, and which model writes matters (see "What testing showed"). Save the ledger to a file and build the writer's prompt with the bundled script:
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/build_writer_prompt.py" ledger.md --section Methods --input input.txt -o writer_prompt.txt
+python "${CLAUDE_SKILL_DIR}/scripts/build_writer_prompt.py" ledger.md --section Methods --input input.txt --fixed fixed.txt -o writer_prompt.txt
 ```
 
-`--input` is the section as the author gave it, before step 1; its word count is N in the Length rule, because the author's standard is that a rebuilt section is never longer than 105% of the input. The script is in the `scripts` folder next to SKILL.md; use that path if the variable is not set, and `python3` if `python` is not available. The prompt it writes holds the section name, the fixed content (every claim with its exact hedge, comparison, condition, and relations; no new claim, interpretation, evaluation, summary, or preview; paragraphs and claims in ledger order; numbers, citation tokens, and defined terms exactly as in the ledger), the whole of [writing rules](writing-rules.md) with N filled in, and the ledger. It never holds the input text.
+`--input` is the section as the author gave it, before step 1; its word count is N in the Length rule, because the author's standard is that a rebuilt section is never longer than 105% of the input. `--fixed` (leave it out when the section has no fixed text) takes the fixed text's words out of N and out of the cap, so that the draft plus the fixed text stays within 105%, and tells the writer to copy the [FIXED n] markers. The script is in the `scripts` folder next to SKILL.md; use that path if the variable is not set, and `python3` if `python` is not available. The prompt it writes holds the section name, the fixed content (every claim with its exact hedge, comparison, condition, and relations; no new claim, interpretation, evaluation, summary, or preview; paragraphs and claims in ledger order; numbers, citation tokens, and defined terms exactly as in the ledger), the whole of [writing rules](writing-rules.md) with N filled in, and the ledger. It never holds the input text.
 
 The writer receives this file unchanged. Do not summarize, shorten, reorder, or add to it. In testing, a condensed copy of the rules made the writer vary words for variety and polish its prose, which pushed the same ledger from 0/16 marked sentences (Human 100%) to 7/14 marked.
 
@@ -134,19 +140,21 @@ Choose the writer in this order and tell the author which one you used:
 The writer returns the text in a ```text block. Save the reply and take the draft out of it unchanged:
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/build_writer_prompt.py" --extract writer_reply.txt -o draft.txt
+python "${CLAUDE_SKILL_DIR}/scripts/build_writer_prompt.py" --extract writer_reply.txt --fixed fixed.txt -o draft.txt
 ```
 
-If you cannot run the script, build the same prompt by hand from the template at the top of `scripts/build_writer_prompt.py`: paste the whole of writing-rules.md into it, replace "N words (step 3 gives the writer this number)" and "1.05 N words" with the two counts, and copy nothing else.
+With `--fixed`, each marker is replaced by its block unchanged; the script stops if a marker is missing. If a check in step 4 sends the section back to the writer, build the new prompt with the same command (after re-expressing the ledger for check 1a); for length, add nothing to the prompt, because the Length rule in it already states the cap.
+
+If you cannot run the script, build the same prompt by hand from the template at the top of `scripts/build_writer_prompt.py`: paste the whole of writing-rules.md into it, replace "N words (step 3 gives the writer this number)" and "1.05 N words" with the two counts (minus the fixed text's words), and copy nothing else.
 
 ### Step 4. Checks on the draft
 
 1. Numbers, citations, and defined terms: run the bundled checker with `--original` and `--keep` as in 1a. Review added and missing numbers and every step 0 item without an exact match. The checker ignores whitespace differences but flags changes in case. Account for step 1 deletions. Check repetitions, first-use definitions, and which result each value belongs to by hand. Check for new items too. If the prose share is N/A, compare clauses by hand.
 1a. Shared wording: run the checker with --original and with --keep set to the step 0 list, and read the "prose only" share (the share of the draft's four-word sequences that also occur in the input, leaving out citations and every sequence that touches a number, an abbreviation, or a step 0 item, which are shared by necessity). In testing, rebuilt sections that were judged human mostly shared about 0.15 to 0.30 of their prose. If the prose share is above 0.35, the ledger or the writer carried the input's wording: re-express those ledger fields in plainer keywords (step 2) and have the section written again, once. Re-express only the words around the step 0 items, never a step 0 item, a standard statistical or methodological term or collocation, design wording, or a study label (a re-expressed ledger produced "working rule" for "operational criterion" and "slope" for "coefficient"). Do not lower the number by swapping synonyms in the draft. If you cannot run the checker, compare the draft with the input sentence by sentence and look for clauses that survived whole.
-2. Coverage: go through the ledger claim by claim. Each claim is in the draft with the same subject, predicate, condition, comparison, hedge strength, relations, and citations. List anything in the draft that is not in the ledger and remove it.
+2. Coverage: go through the ledger claim by claim. Each claim is in the draft with the same subject, predicate, condition, comparison, hedge strength, relations, and citations. List anything in the draft that is not in the ledger and remove it. Then read the draft against the input itself, not the ledger: a comparison, contrast, frequency word, or label that the input does not state came from the ledger or the writer and is removed too; so is a change in the design, the population, or which group a number belongs to.
 3. Writing rules: read the draft against [writing rules](writing-rules.md). Fix a sentence that breaks a rule; repair at most twice, then report what remains instead of rewriting further.
 4. Reader clarity: apply the audit in [reader clarity](reader-clarity.md) and final check 12 in SKILL.md (subject–verb distance, topic and stress, hidden actions, separated pairs).
-5. Length: the draft has at most 1.05 times the words of the input section. If it is longer, have the section written again once with the Length rule restated. Never meet the limit by compressing sentences by hand; if the second draft is still too long, report it.
+5. Length: the draft, with the fixed text put back, has at most 1.05 times the words of the input section. If it is longer, have the section written again once with a prompt built by the same command. Never meet the limit by compressing sentences by hand; if the second draft is still too long, report it.
 
 Do not add a step that asks whether the text sounds natural or human, and do not smooth the draft toward what reads as fluent to you.
 
